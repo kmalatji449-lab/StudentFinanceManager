@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Student Finance Manager</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" asp-controller="Home" asp-action="Index">💰 Student Finance</a>
+        <nav>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Home" asp-action="Dashboard">Dashboard</a>
+                <a asp-controller="Transactions" asp-action="Index">Transactions</a>
+                <a asp-controller="Budgets" asp-action="Index">Budgets</a>
+                <a asp-controller="Goals" asp-action="Index">Goals</a>
+                <a asp-controller="Reports" asp-action="Index">Reports</a>
+                <a asp-controller="Home" asp-action="Tips">Tips</a>
+                <a asp-controller="Account" asp-action="Profile">👤 Profile</a>
+                <a class="btn" asp-controller="Transactions" asp-action="Create">+ Add</a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+                    <button type="submit" class="btn secondary">Logout</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Tips">Tips</a>
+                <a asp-controller="Home" asp-action="About">About</a>
+                <a asp-controller="Account" asp-action="Login">Login</a>
+                <a class="btn" asp-controller="Account" asp-action="Register">Sign up</a>
+            }
+        </nav>
+    </header>
+
+    <main class="container">
+        @if (TempData["Msg"] is string msg)
+        {
+            <div class="alert ok">@msg</div>
+        }
+        @if (TempData["Error"] is string err)
+        {
+            <div class="alert bad">@err</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="footer">&copy; @DateTime.Now.Year Student Finance Manager</footer>
+</body>
+</html>

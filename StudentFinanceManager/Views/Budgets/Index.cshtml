@@ -1,0 +1,28 @@
+﻿@model List<BudgetStatus>
+@{ ViewData["Title"] = "Budgets"; }
+<h1>Monthly budgets 🎯</h1>
+
+<form asp-action="Save" method="post" class="panel inline-form">
+    <select name="category">
+        @foreach (var c in Transaction.ExpenseCategories) { <option value="@c">@c</option> }
+    </select>
+    <input type="number" name="monthlyLimit" step="0.01" min="1" placeholder="Monthly limit" required />
+    <button type="submit" class="btn">Set budget</button>
+</form>
+
+@if (!Model.Any()) { <p class="muted">No budgets yet. Pick a category above and set a monthly limit.</p> }
+
+<div class="grid-2">
+@foreach (var s in Model)
+{
+    <section class="panel">
+        <div class="bar-label"><strong>@s.Budget.Category</strong><span>@s.Spent.ToString("C") / @s.Budget.MonthlyLimit.ToString("C")</span></div>
+        <div class="bar"><div class="bar-fill @(s.Over ? "over" : "")" style="width:@((int)s.Percent)%"></div></div>
+        @if (s.Over) { <p class="neg">⚠️ Over budget by @((s.Spent - s.Budget.MonthlyLimit).ToString("C"))</p> }
+        else { <p class="muted">@((s.Budget.MonthlyLimit - s.Spent).ToString("C")) left this month</p> }
+        <form asp-action="Delete" asp-route-id="@s.Budget.Id" method="post" onsubmit="return confirm('Remove this budget?')">
+            <button type="submit" class="link-danger">Remove</button>
+        </form>
+    </section>
+}
+</div>

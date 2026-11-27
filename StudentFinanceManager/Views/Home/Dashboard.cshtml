@@ -1,0 +1,78 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<h1>Welcome back@(string.IsNullOrEmpty(Model.Name) ? "" : ", " + Model.Name) 👋</h1>
+
+<div class="cards">
+    <div class="card income"><span>Total Income</span><strong>@Model.TotalIncome.ToString("C")</strong></div>
+    <div class="card expense"><span>Total Expenses</span><strong>@Model.TotalExpenses.ToString("C")</strong></div>
+    <div class="card @(Model.Balance >= 0 ? "income" : "expense")"><span>Balance</span><strong>@Model.Balance.ToString("C")</strong></div>
+</div>
+
+<div class="grid-2">
+    <section class="panel">
+        <h2>Spending by Category</h2>
+        @if (!Model.ExpensesByCategory.Any())
+        {
+            <p class="muted">No expenses yet.</p>
+        }
+        @foreach (var c in Model.ExpensesByCategory)
+        {
+            var pct = Model.TotalExpenses == 0 ? 0 : (int)(c.Value / Model.TotalExpenses * 100);
+            <div class="bar-row">
+                <div class="bar-label"><span>@c.Key</span><span>@c.Value.ToString("C")</span></div>
+                <div class="bar"><div class="bar-fill" style="width:@pct%"></div></div>
+            </div>
+        }
+    </section>
+
+    <section class="panel">
+        <h2>Recent Transactions</h2>
+        @if (!Model.Recent.Any())
+        {
+            <p class="muted">Nothing here yet. Add your first transaction!</p>
+        }
+        <ul class="recent">
+            @foreach (var t in Model.Recent)
+            {
+                <li>
+                    <div><strong>@t.Description</strong><small>@t.Category · @t.Date.ToString("dd MMM yyyy")</small></div>
+                    <span class="@(t.Type == TransactionType.Income ? "pos" : "neg")">
+                        @(t.Type == TransactionType.Income ? "+" : "-")@t.Amount.ToString("C")
+                    </span>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="panel">
+        <h2>Budgets this month</h2>
+        @if (!Model.Budgets.Any())
+        {
+            <p class="muted">No budgets yet. <a asp-controller="Budgets" asp-action="Index">Set one</a>.</p>
+        }
+        @foreach (var s in Model.Budgets)
+        {
+            <div class="bar-row">
+                <div class="bar-label"><span>@s.Budget.Category @(s.Over ? "⚠️" : "")</span><span>@s.Spent.ToString("C") / @s.Budget.MonthlyLimit.ToString("C")</span></div>
+                <div class="bar"><div class="bar-fill @(s.Over ? "over" : "")" style="width:@((int)s.Percent)%"></div></div>
+            </div>
+        }
+    </section>
+
+    <section class="panel">
+        <h2>Savings goals</h2>
+        @if (!Model.Goals.Any())
+        {
+            <p class="muted">No goals yet. <a asp-controller="Goals" asp-action="Index">Create one</a>.</p>
+        }
+        @foreach (var g in Model.Goals)
+        {
+            <div class="bar-row">
+                <div class="bar-label"><span>@g.Name</span><span>@g.Percent%</span></div>
+                <div class="bar"><div class="bar-fill good" style="width:@g.Percent%"></div></div>
+            </div>
+        }
+    </section>
+</div>

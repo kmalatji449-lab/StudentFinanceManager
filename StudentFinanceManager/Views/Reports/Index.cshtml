@@ -1,0 +1,38 @@
+﻿@model ReportViewModel
+@{ ViewData["Title"] = "Reports"; }
+<h1>Reports 📈</h1>
+<p class="muted">Your last 6 months at a glance.</p>
+
+<div class="cards">
+    <div class="card income"><span>Income (6 months)</span><strong>@Model.TotalIncome.ToString("C")</strong></div>
+    <div class="card expense"><span>Expenses (6 months)</span><strong>@Model.TotalExpenses.ToString("C")</strong></div>
+    <div class="card @(Model.SavingsRate >= 0 ? "income" : "expense")"><span>Savings rate</span><strong>@Model.SavingsRate%</strong></div>
+</div>
+
+<div class="grid-2">
+    <section class="panel">
+        <h2>Income vs Expenses</h2>
+        <div class="legend"><span class="dot g"></span> Income <span class="dot r"></span> Expenses</div>
+        @foreach (var m in Model.Months)
+        {
+            var wi = Model.Max == 0 ? 0 : (int)(m.Income / Model.Max * 100);
+            var we = Model.Max == 0 ? 0 : (int)(m.Expense / Model.Max * 100);
+            <div class="bar-row">
+                <div class="bar-label"><strong>@m.Label</strong><span>@m.Income.ToString("C") / @m.Expense.ToString("C")</span></div>
+                <div class="bar thin"><div class="bar-fill good" style="width:@wi%"></div></div>
+                <div class="bar thin"><div class="bar-fill over" style="width:@we%"></div></div>
+            </div>
+        }
+    </section>
+
+    <section class="panel">
+        <h2>Top spending categories</h2>
+        @if (!Model.TopCategories.Any()) { <p class="muted">No expenses recorded yet.</p> }
+        <ul class="recent">
+            @foreach (var c in Model.TopCategories)
+            {
+                <li><strong>@c.Key</strong><span class="neg">@c.Value.ToString("C")</span></li>
+            }
+        </ul>
+    </section>
+</div>

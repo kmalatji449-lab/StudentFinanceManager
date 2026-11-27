@@ -1,0 +1,26 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Sign up";
+}
+<div class="auth-card">
+    <h1>Create your account</h1>
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="All" class="error"></div>
+
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" autocomplete="name" />
+
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="email" />
+
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="new-password" />
+        <small class="muted">At least 6 characters, including a number and a lowercase letter.</small>
+
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" autocomplete="new-password" />
+
+        <button type="submit" class="btn full">Sign up</button>
+    </form>
+    <p class="center">Already have an account? <a asp-action="Login">Log in</a></p>
+</div>

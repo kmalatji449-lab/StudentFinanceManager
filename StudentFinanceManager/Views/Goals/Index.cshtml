@@ -1,0 +1,33 @@
+﻿@model List<SavingsGoal>
+@{ ViewData["Title"] = "Savings Goals"; }
+<h1>Savings goals 🐷</h1>
+
+<form asp-action="Create" method="post" class="panel inline-form">
+    <input name="Name" placeholder="Goal name (e.g. Laptop)" required />
+    <input type="number" name="TargetAmount" step="0.01" min="1" placeholder="Target amount" required />
+    <input type="date" name="TargetDate" />
+    <button type="submit" class="btn">Create goal</button>
+</form>
+
+@if (!Model.Any()) { <p class="muted">No goals yet. What are you saving for?</p> }
+
+<div class="grid-2">
+@foreach (var g in Model)
+{
+    <section class="panel">
+        <div class="bar-label"><strong>@g.Name</strong><span>@g.Percent%</span></div>
+        <div class="bar"><div class="bar-fill good" style="width:@g.Percent%"></div></div>
+        <p>@g.SavedAmount.ToString("C") saved of @g.TargetAmount.ToString("C")
+           @if (g.TargetDate.HasValue) { <small class="muted"> · by @g.TargetDate.Value.ToString("dd MMM yyyy")</small> }
+        </p>
+        @if (g.SavedAmount >= g.TargetAmount) { <p class="pos">🎉 Goal reached!</p> }
+        <form asp-action="AddFunds" asp-route-id="@g.Id" method="post" class="inline-form tight">
+            <input type="number" name="amount" step="0.01" min="0.01" placeholder="Add funds" required />
+            <button type="submit" class="btn">Add</button>
+        </form>
+        <form asp-action="Delete" asp-route-id="@g.Id" method="post" onsubmit="return confirm('Delete this goal?')">
+            <button type="submit" class="link-danger">Delete goal</button>
+        </form>
+    </section>
+}
+</div>

@@ -1,0 +1,23 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+<div class="auth-card">
+    <h1>Welcome back</h1>
+    <form asp-action="Login" method="post">
+        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+        <div asp-validation-summary="All" class="error"></div>
+
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="email" />
+
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="current-password" />
+
+        <label class="check"><input asp-for="RememberMe" type="checkbox" /> Remember me</label>
+
+        <button type="submit" class="btn full">Log in</button>
+    </form>
+    <p class="center"><a asp-action="ForgotPassword">Forgot password?</a></p>
+    <p class="center">New here? <a asp-action="Register">Create an account</a></p>
+</div>

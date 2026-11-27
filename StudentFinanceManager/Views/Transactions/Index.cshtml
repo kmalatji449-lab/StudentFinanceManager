@@ -1,0 +1,37 @@
+﻿@model List<Transaction>
+@{ ViewData["Title"] = "Transactions"; }
+<h1>Transactions</h1>
+
+<form method="get" class="filter">
+    <select name="category" onchange="this.form.submit()">
+        <option value="">All categories</option>
+        @foreach (var c in Transaction.Categories)
+        {
+            <option value="@c" selected="@(ViewBag.Category == c)">@c</option>
+        }
+    </select>
+</form>
+
+<table class="table">
+    <thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var t in Model)
+    {
+        <tr>
+            <td>@t.Date.ToString("dd MMM yyyy")</td>
+            <td>@t.Description</td>
+            <td><span class="tag">@t.Category</span></td>
+            <td class="@(t.Type == TransactionType.Income ? "pos" : "neg")">
+                @(t.Type == TransactionType.Income ? "+" : "-")@t.Amount.ToString("C")
+            </td>
+            <td class="actions">
+                <a asp-action="Edit" asp-route-id="@t.Id">Edit</a>
+                <form asp-action="Delete" asp-route-id="@t.Id" method="post" onsubmit="return confirm('Delete this transaction?')">
+                    <button type="submit" class="link-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="5" class="muted">No transactions found.</td></tr> }
+    </tbody>
+</table>
